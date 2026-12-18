@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AddressController;
 use App\Http\Controllers\Admin\CaseAssistanceController;
 use App\Http\Controllers\Admin\CaseCategoryController;
 use App\Http\Controllers\Admin\CharityCaseController;
@@ -61,6 +62,8 @@ Route::prefix('admin')->as('admin.')->group(function () {
             Route::resource('users', UserController::class);
 
             Route::resource('roles', RoleController::class);
+
+            Route::resource('addresses', AddressController::class)->only('index');
 
             // Case management: beneficiary profiles and the assistances paid out to them.
             Route::patch('case_categories/{caseCategory}/status', [CaseCategoryController::class, 'status'])->name('case_categories.status');

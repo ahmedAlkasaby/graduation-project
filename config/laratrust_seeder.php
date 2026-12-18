@@ -28,6 +28,7 @@ return [
         'resources' => [
             'cities' => $crud,
             'regions' => $crud,
+            'addresses' => ['index'],
             'case_categories' => $crud,
             'charity_cases' => ['index', 'show', 'store', 'update'],
             'case_assistances' => ['index', 'show', 'store', 'update', 'status', 'cancel', 'cancel_installment'],
@@ -84,6 +85,7 @@ return [
                 'case_assistances' => ['index', 'show', 'store', 'update', 'status', 'cancel', 'cancel_installment'],
                 'cities' => ['index', 'show'],
                 'regions' => ['index', 'show'],
+                'addresses' => ['index'],
             ],
         ],
 
@@ -98,6 +100,7 @@ return [
                 'case_assistances' => ['index', 'show'],
                 'cities' => ['index', 'show'],
                 'regions' => ['index', 'show'],
+                'addresses' => ['index'],
             ],
         ],
 
@@ -139,6 +142,7 @@ return [
                 'case_assistances' => ['index', 'show'],
                 'cities' => ['index', 'show'],
                 'regions' => ['index', 'show'],
+                'addresses' => ['index'],
                 'activity_logs' => ['index'],
             ],
         ],
@@ -154,6 +158,7 @@ return [
                 'settings' => ['index'],
                 'cities' => $crud,
                 'regions' => $crud,
+                'addresses' => ['index'],
                 'activity_logs' => ['index'],
                 'logs' => ['index'],
                 'images' => ['index'],

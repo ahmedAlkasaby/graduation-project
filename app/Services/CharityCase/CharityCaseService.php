@@ -4,9 +4,8 @@ namespace App\Services\CharityCase;
 
 use App\Enums\UserTypeEnum;
 use App\Models\CharityCase;
-use App\Models\City;
-use App\Models\Region;
 use App\Models\User;
+use App\Services\Address\AddressService;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +20,8 @@ class CharityCaseService
     private const LOOKUP_LIMIT = 20;
 
     private const ADDRESS_FIELDS = ['city_id', 'region_id', 'address', 'latitude', 'longitude'];
+
+    public function __construct(private readonly AddressService $addressService) {}
 
     /**
      * `volunteer_id` and `address` are optional. The address needs at least its `city_id`.
@@ -84,11 +85,7 @@ class CharityCaseService
      */
     public function formOptions(): array
     {
-        return [
-            'volunteers' => $this->volunteerOptions(),
-            'cities' => $this->cityOptions(),
-            'regionsByCity' => $this->regionsByCity(),
-        ];
+        return ['volunteers' => $this->volunteerOptions()] + $this->addressService->locationOptions();
     }
 
     /**
@@ -104,34 +101,6 @@ class CharityCaseService
     public function filterOptions(): array
     {
         return $this->formOptions();
-    }
-
-    /**
-     * The active cities as `id => name`, in display order.
-     *
-     * @return array<int, string>
-     */
-    private function cityOptions(): array
-    {
-        return City::listForSelect(queryBuilder: City::query()->defaultOrder());
-    }
-
-    /**
-     * The active regions of each city, in display order, so a region select can follow the city.
-     *
-     * @return array<int, list<array{id: int, name: string|null}>>
-     */
-    private function regionsByCity(): array
-    {
-        return Region::query()
-            ->active()
-            ->defaultOrder()
-            ->get(['id', 'name', 'city_id'])
-            ->groupBy('city_id')
-            ->map(fn (Collection $regions): array => $regions
-                ->map(fn (Region $region): array => ['id' => $region->id, 'name' => $region->nameLang()])
-                ->all())
-            ->all();
     }
 
     /**

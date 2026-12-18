@@ -13,7 +13,7 @@
     // dropdown containing the current page renders already open.
     $menuGroups = [
         'administration' => ['user', 'role', 'permission'],
-        'locations' => ['city', 'region'],
+        'locations' => ['city', 'region', 'address'],
         'case_management' => ['case_category', 'charity_case', 'case_assistance'],
     ];
     $activeClass = $class ?? null;
@@ -87,8 +87,8 @@
             </li>
         @endif
 
-        {{-- Locations: cities (governorates) & their regions --}}
-        @if (auth()->user()->can('cities.index') || auth()->user()->can('regions.index'))
+        {{-- Locations: cities (governorates), their regions & every saved address --}}
+        @if (auth()->user()->can('cities.index') || auth()->user()->can('regions.index') || auth()->user()->can('addresses.index'))
             <li class="menu-item @if ($openGroup('locations')) active open @endif">
                 <a href="javascript:void(0);" class="menu-link menu-toggle">
                     <i class="menu-icon tf-icons ti ti-map-pin"></i>
@@ -106,6 +106,13 @@
                         <li class="menu-item @if ($activeClass == 'region') active @endif">
                             <a href="{{ route('admin.regions.index') }}" class="menu-link">
                                 <div>{{ __('Regions') }}</div>
+                            </a>
+                        </li>
+                    @endcan
+                    @can('addresses.index')
+                        <li class="menu-item @if ($activeClass == 'address') active @endif">
+                            <a href="{{ route('admin.addresses.index') }}" class="menu-link">
+                                <div>{{ __('Addresses') }}</div>
                             </a>
                         </li>
                     @endcan

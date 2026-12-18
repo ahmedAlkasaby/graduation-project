@@ -9,6 +9,7 @@ use App\Http\Requests\Admin\CharityCaseRequest;
 use App\Http\Resources\CharityCaseCollection;
 use App\Http\Resources\CharityCaseResource;
 use App\Models\CharityCase;
+use App\Services\Address\AddressService;
 use App\Services\CharityCase\CharityCaseService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
@@ -25,8 +26,10 @@ class CharityCaseController extends ApiHomeController
     /** What a single profile answers with: its volunteer and address, both optional. */
     private const DETAIL_RELATIONS = ['volunteer', 'address.city', 'address.region'];
 
-    public function __construct(private readonly CharityCaseService $charityCaseService)
-    {
+    public function __construct(
+        private readonly CharityCaseService $charityCaseService,
+        private readonly AddressService $addressService,
+    ) {
         parent::__construct();
     }
 
@@ -97,23 +100,11 @@ class CharityCaseController extends ApiHomeController
 
     /**
      * @param  array{volunteers: array<int, string>, cities: array<int, string>, regionsByCity: array<int, list<array{id: int, name: string|null}>>}  $options
-     * @return array{volunteers: list<array{value: int|string, label: string}>, cities: list<array{value: int|string, label: string}>, regions: list<array{value: int, label: string|null, city_id: int}>}
+     * @return array<string, list<array<string, mixed>>>
      */
     private function optionLists(array $options): array
     {
-        $regions = collect($options['regionsByCity'])
-            ->flatMap(fn (array $cityRegions, int $cityId): array => array_map(
-                fn (array $region): array => ['value' => $region['id'], 'label' => $region['name'], 'city_id' => $cityId],
-                $cityRegions,
-            ))
-            ->values()
-            ->all();
-
-        return [
-            'volunteers' => $this->asOptions($options['volunteers']),
-            'cities' => $this->asOptions($options['cities']),
-            'regions' => $regions,
-        ];
+        return ['volunteers' => $this->asOptions($options['volunteers'])] + $this->addressService->asOptionLists($options);
     }
 
     /**

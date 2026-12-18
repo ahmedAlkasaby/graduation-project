@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\AddressController;
 use App\Http\Controllers\Api\V1\Admin\CaseAssistanceController;
 use App\Http\Controllers\Api\V1\Admin\CaseCategoryController;
 use App\Http\Controllers\Api\V1\Admin\CharityCaseController;
@@ -51,6 +52,11 @@ Route::get('permissions', [PermissionController::class, 'index'])
 Route::patch('case_categories/{caseCategory}/status', [CaseCategoryController::class, 'status'])->name('case_categories.status');
 Route::apiResource('case_categories', CaseCategoryController::class)
     ->parameters(['case_categories' => 'caseCategory']);
+
+Route::get('addresses/filter-options', [AddressController::class, 'filterOptions'])
+    ->name('addresses.filter-options')
+    ->permission('addresses.index');
+Route::apiResource('addresses', AddressController::class)->only('index');
 
 Route::get('charity_cases/form-options', [CharityCaseController::class, 'formOptions'])
     ->name('charity_cases.form-options')

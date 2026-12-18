@@ -59,4 +59,4 @@
         @enderror
     </div>
 </div>
-@include('admin.charity_cases.components.address-js')
+@include('admin.addresses.components.address-js')
